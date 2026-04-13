@@ -1,0 +1,58 @@
+version: '3.8'
+
+services:
+  db:
+    image: mariadb:11.1
+    container_name: mariadb-woody
+    restart: always
+    env_file:
+      - db/root.env
+      - db.env
+    networks:
+      - db_net
+    volumes:
+      - ./db_data:/var/lib/mysql
+      - ./woodytoys.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ./db/my-resolve.cnf:/etc/mysql/conf.d/my-resolve.cnf:ro
+
+  php:
+    build: ./php
+    container_name: php-fpm
+    restart: always
+    env_file:
+      - db.env
+    networks:
+      - db_net
+      - dmz
+    volumes:
+      - ./www:/var/www/html/www
+
+  nginx:
+    # Si tu as créé le Dockerfile avec certbot, utilise 'build: ./nginx'
+    # Sinon, garde l'image de base pour le test auto-sign
+    build: .
+    image: nginx:1.25
+    container_name: nginx-web
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    networks:
+      - dmz
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./www:/var/www/html/www
+      - ./blog:/var/www/html/blog
+      # VOLUME DES CERTIFICATS (Indispensable pour le port 443)
+      # Pour le test auto-signé (Section 4.1.2) :
+      - ./certificate/nginx-selfsigned.crt:/etc/ssl/certs/nginx-selfsigned.crt:ro
+      - ./certificate/nginx-selfsigned.key:/etc/ssl/private/nginx-selfsigned.key:ro
+      # Pour Let's Encrypt (Section 4.2 / 4.3) une fois générés :
+      - ./letsencrypt:/etc/letsencrypt
+    depends_on:
+      - php
+      - db
+
+networks:
+  dmz:
+  db_net:

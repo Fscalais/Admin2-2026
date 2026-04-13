@@ -1,0 +1,13 @@
+# Ignorer les données de la base de données
+web/db_data/
+
+# Ignorer les certificats SSL (sécurité !)
+web/letsencrypt/
+
+# Ignorer les données du serveur mail (mails, états, logs)
+mail/docker-data/
+
+# Ignorer les fichiers temporaires
+*.log
+
+web/certificate/

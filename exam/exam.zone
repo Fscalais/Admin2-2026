@@ -1,0 +1,16 @@
+$TTL 86400
+@   IN  SOA ns1.l1-1.ephec-ti.be. admin.l1-1.ephec-ti.be. (
+        2026030301 ; Serial (Format: YYYYMMDDNN)
+        3600       ; Refresh
+        1800       ; Retry
+        604800     ; Expire
+        86400 )    ; Minimum TTL
+
+; Serveur de noms
+@   IN  NS  ns.he202124.ephec-ti.be.
+
+; Enregistrements A
+ns IN  A   91.134.137.40
+www IN  A   91.134.137.40
+ns IN A 91.134.138.208
+ns IN A 91.134.138.206
